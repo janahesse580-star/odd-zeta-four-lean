@@ -1,0 +1,3 @@
+# Preserve the exact data and proof bytes on every host.
+* -text
+*.pdf binary

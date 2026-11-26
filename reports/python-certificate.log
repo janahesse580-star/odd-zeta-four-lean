@@ -1,0 +1,13 @@
+PASS G46 certificate g46-certificate-2
+Curve knots 18 | circle pairs 74 | curvature panels 188 | distinct endpoints 189
+Hurwitz cutoff: 20 terms plus the integral remainder
+Recomputed analytic upper bound <= -6.110891966511
+Stored analytic budget <= -6.110891966000
+Arithmetic (0, 0.55] <= 0.049910587979
+Arithmetic (0.55, 25] <= 2.018306159763
+Arithmetic (25, 31] <= 0.596195652174
+Arithmetic (31, 46] <= 1.605318322982
+Arithmetic (46, infinity) <= 1.778778467909
+Arithmetic total <= 6.048509190806
+Net exponent <= -0.062382775194
+Vertical-tail derivative <= -5.008079588031

@@ -1,0 +1,4 @@
+PASS exact unconditional main theorem signature
+PASS axiom policy (960 audited declarations, 7 exact triads)
+PASS source policy (716 Lean files)
+PASS frozen certificate SHA-256 a5985c7e6f8558a03aa440a417c5c555ce8f98adfb435c8a7de00211835704d3

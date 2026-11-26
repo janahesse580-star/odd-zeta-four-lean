@@ -1,0 +1,15 @@
+PASS clean pinned mathlib dc4b8d60d5edb3c493c3662126b1b7ccae7d67cf
+PASS clean pinned plausible d9598f07b1bc701f1e3aae163d2681c1fd978793
+PASS clean pinned LeanSearchClient ba67e212be1197b84c1f1f6299488a10a3002713
+PASS clean pinned importGraph 5020974361be4f90652801a0368827bc8ed70c42
+PASS clean pinned proofwidgets a8acbfd87375ff4abe14ce09db5b7664d383bc7f
+PASS clean pinned aesop 18889deb9e83ea7420ef51c160d6f88552e744e3
+PASS clean pinned Qq 507746ab8f4b643ccdacb2ec4cdb5853fa9f8ab3
+PASS clean pinned batteries 4cac2177c37f5530c4da76aa8e4307f3fc9e4dcb
+PASS clean pinned Cli ab3a82db9fea14cf0fd7f5a2de650f4b534640af
+PASS 22 PNT source hashes and 3 provenance hashes
+PASS 271 protected inputs byte-identical to accepted Stage 1B archive
+PASS 682 retained Lean proof sources byte-identical to accepted workspace
+PASS frozen JSON SHA-256 a5985c7e6f8558a03aa440a417c5c555ce8f98adfb435c8a7de00211835704d3
+PASS 32 generated regression fixtures byte-identical to accepted Stage 1B archive
+PASS CITATION.cff validated against the official CFF 1.2.0 JSON schema

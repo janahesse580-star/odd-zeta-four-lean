@@ -1,0 +1,27 @@
+.lake/
+build/
+ci-logs/
+__pycache__/
+/audit.txt
+*.pyc
+*.olean
+*.olean.*
+*.ilean
+*.trace
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Verification evidence included in the release.
+!/reports/lake-build.log
+!/reports/axioms.log
+!/reports/audit-policy.log
+!/reports/python-certificate.log
+!/reports/generated-diff.log
+!/reports/dependencies.log

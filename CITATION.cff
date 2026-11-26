@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use the G46 formalization or numerical certificate."
+type: software
+title: "Odd Zeta Four: The G46 Lean 4 formalization"
+authors:
+  - family-names: "JanaHesse580"
+    email: "JanaHesse580@gmail.com"
+version: "1.0.0"
+license: MIT
+abstract: "A Lean 4 and Mathlib proof that at least one of zeta(7), zeta(9), zeta(11), and zeta(13) is irrational, with kernel-checked numerical certificates and an independent verifier."
+keywords:
+  - Riemann zeta function
+  - irrationality
+  - number theory
+  - Lean 4
+  - formal proof
+references:
+  - type: software
+    title: "Odd Zeta Five: The B40a Lean 4 formalization"
+    authors:
+      - family-names: "JanaHesse580"
+    version: "1.1.0"
+    doi: "10.5281/zenodo.24530997"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.24528774"
+        description: "Concept DOI covering the B40a software versions."

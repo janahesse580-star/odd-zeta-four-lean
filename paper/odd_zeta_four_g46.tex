@@ -1,0 +1,862 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry,array,url}
+\geometry{hmargin=1in,vmargin=0.90in}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={At least one of four odd zeta values from 7 to 13 is irrational},
+  pdfauthor={JanaHesse580},pdfsubject={The G46 determinant construction and its Lean 4 proof}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\ordp}{v_p}
+\newcommand{\Cst}{B_{\rm fac}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}}
+\allowdisplaybreaks[2]
+\title{At least one of four odd zeta values\\from \(7\) to \(13\) is irrational\\[3pt]
+\large The G46 determinant construction and its Lean 4 proof}
+\author{JanaHesse580\\
+  \small\href{mailto:JanaHesse580@gmail.com}{\texttt{JanaHesse580@gmail.com}}}
+\date{November 2026 \qquad Software release 1.0.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that at least one of \(\zeta(7),\zeta(9),\zeta(11),\zeta(13)\)
+is irrational. The proof uses determinants of order \(70n\) whose entries
+are rational affine forms in these values. A seven-zone
+\(p\)-adic interpolation argument at primes \(p=39n+1\) gives nonvanishing
+under rational specialization. At scale \(3220n^2\), the contour estimate
+and the polynomial-content estimate compete with exponents at most
+\(-6.110\) and \(6.050\), respectively. The exact rational budgets for
+the two estimates sum to a value at most \(-0.062382775194\).
+The accompanying Lean 4 proof checks the finite certificate in the
+kernel. Its main theorem depends only on
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{abstract}
+
+\section{Statement and proof strategy}
+
+Zudilin proved that \(\zeta(5),\zeta(7),\zeta(9),\zeta(11)\)
+contain an irrational value~\cite{zudshort,zudforms}. His work on odd zeta
+values also gives an irrational value among the odd indices from \(7\)
+to \(37\)~\cite{zudodd}. These results motivate specifying the set of
+indices explicitly. The B40a development establishes the corresponding
+assertion for \(\{7,9,11,13,15\}\), using a determinant of order \(40n\)
+and a prime condition \(p=51n+1\). Its software archive has concept DOI
+\href{https://doi.org/10.5281/zenodo.24528774}{\nolinkurl{10.5281/zenodo.24528774}},
+and the v1.1.0 baseline is the specific version at
+\href{https://doi.org/10.5281/zenodo.24530997}{\nolinkurl{10.5281/zenodo.24530997}}~\cite{b40a}.
+Here the staircase of pole orders, reflected zero blocks, and local
+interpolation at smaller primes produce a determinant with four zeta
+coordinates.
+
+\begin{theorem}\label{thm:main}
+There is an \(s\in\{7,9,11,13\}\) for which \(\zeta(s)\) is irrational.
+\end{theorem}
+For these integers the absolutely convergent Dirichlet series is real.
+Its value is the real part of the complex Riemann zeta function used in
+the formal statement.
+
+Set \(h=70n\), \(N=3220n^2\), and
+\(\mathbf z=(\zeta(7),\zeta(9),\zeta(11),\zeta(13))\).
+We construct a real matrix \(H_n\) and a polynomial
+\(D_n(\mathbf X)=c_nP_n(\mathbf X)\), where \(c_n\in\Q^\times\),
+\(P_n\in\Z[\mathbf X]\), and \(\deg P_n\le h\).
+When \(D_n\) is nonzero, take \(P_n\) primitive, with the gcd of its
+coefficients equal to \(1\) up to sign. The zero case can use \(c_n=1\)
+and \(P_n=0\). The evaluation identity and the eventual estimates are
+\begin{align}
+ D_n(\mathbf z)&=\det H_n,                     \label{eq:evaluation}\\
+ |\det H_n|&\le \exp(-6.110 N),                \label{eq:an}\\
+ |c_n|^{-1}&\le \exp(6.050 N).                 \label{eq:ar}
+\end{align}
+The local calculation gives \(D_n(\mathbf q)\ne0\) for every
+\(\mathbf q\in\Z_{(p)}^4\) whenever \(p=39n+1\) is prime.
+Here \(\Z_{(p)}\) denotes the rationals with denominator prime to \(p\).
+If all four coordinates of \(\mathbf z\) were rational, they would
+have a common positive denominator \(Q\). Infinitely many primes
+\(p\equiv1\pmod{39}\) avoid \(Q\), so there are arbitrarily large
+\(n\) where \(Q^hP_n(\mathbf z)\) is a nonzero integer. Its absolute
+value is at most
+\[
+  \exp(70n\log Q-0.060\cdot3220n^2).
+\]
+The quadratic term forces this bound below \(1\). This contradiction
+proves Theorem~\ref{thm:main}.
+
+\section{The staircase kernel and its four coordinates}\label{sec:kernel}
+
+For \(m\ge0\) use \((t)_m=\prod_{j=0}^{m-1}(t+j)\). The construction
+\texttt{G46-s10-g8-base} has
+\[
+ (L,U,s,H)=(46,18,10,70),\qquad
+ c=41n+1,\qquad
+ \mathcal D=(0,0,0,0,2,3,4,5,6,7).
+\]
+The five pairs of zero endpoints are
+\((a_b,b_b)=(0,10),(-1,10),(-2,10),(-3,11),(-4,12)\).
+They mean the left zero addresses \(a_bn+1,\ldots,b_bn\), with roots
+at the negatives of these addresses. Put \(\ell_b=b_b-a_b\) and
+let \(w_d=46-2d\). The kernel is
+\begin{align}
+ \kappa_n&=\frac{2\prod_{d\in\mathcal D}(w_dn)!}
+                      {\prod_{b=1}^5(\ell_bn)!^2},\notag\\
+ K_n(t)&=\kappa_n\,\frac{(t+c)
+     \prod_{b=1}^5(t+a_bn+1)_{\ell_bn}(t+2c-b_bn)_{\ell_bn}}
+     {\prod_{d\in\mathcal D}(t+(18+d)n+1)_{w_dn+1}}.
+ \label{eq:kernel}
+\end{align}
+With \(E_0(x)=1\) and \(E_i(x)=2x^2\prod_{j=1}^{i-1}(x^2-j^2)/(2i)!\)
+for \(i\ge1\), let
+\[
+ R_{ij}(t)=K_n(t)E_i(t+c)E_j(t+c),\qquad
+ (H_n)_{ij}=\frac{1}{4!}\sum_{v=0}^{\infty}R_{ij}^{(4)}(v-10n),
+ \quad 0\le i,j<h.
+\]
+Every zero block on the left has its reflected block on the right.
+Each denominator block consists of the centered linear factors in a
+symmetric interval of \(w_dn+1\) factors. This number is odd, and the
+ten denominator signs under reflection have product \(1\). The central
+linear factor changes sign, and the basis factors are even. Thus
+\begin{equation}\label{eq:reflection}
+ R_{ij}(-2c-t)=-R_{ij}(t).
+\end{equation}
+The denominator degree is \(406n+10\). The numerator degree, including
+both basis factors, is at most \(126n+1+4(h-1)=406n-3\). In particular
+\(R_{ij}(t)=O(|t|^{-13})\) as \(|t|\to\infty\). The pole addresses
+\(k\) satisfy \(18n+1\le k\le64n+1\), and their multiplicities
+\(m(k)\) are at most \(10\).
+
+Write \(a_{k,j}\) for the coefficient of \((t+k)^{-j}\) in the
+partial fraction expansion of \(R_{ij}\), suppressing the matrix
+indices in these coefficients. At one pole the coefficients are
+obtained by finite series division after removing \((t+k)^{m(k)}\)
+from the denominator. The constant term of the remaining denominator
+at the pole is nonzero. Properness gives a pure partial fraction
+expansion. In particular, multiplying by \(t\) and passing to
+infinity gives \(\sum_k a_{k,1}=0\).
+Equation~\eqref{eq:reflection} gives
+\(a_{2c-k,j}=(-1)^{j+1}a_{k,j}\), so all even orders have
+zero sum over \(k\).
+
+The term of order \(j\) contributes
+\(\binom{j+3}{4}(t+k)^{-j-4}\) times its coefficient after the normalized
+fourth derivative. Since \(k-10n\ge1\), its sum is
+\[
+ \binom{j+3}{4}a_{k,j}
+ \left(\zeta(j+4)-\sum_{u=1}^{k-10n-1}u^{-j-4}\right).
+\]
+Absolute convergence justifies summing these finitely many
+contributions. Consequently the possible nonzero zeta coefficients
+have orders \(j+4\) with \(j\in\{3,5,7,9\}\). The possible order
+\(5\) cancels with the sum of the simple coefficients. Replacing the
+four remaining zeta values by indeterminates defines the affine matrix
+\(H^{\rm pol}_n\). Its determinant is \(D_n\). Equation~\eqref{eq:evaluation}
+and the degree bound follow from determinant evaluation and multilinearity.
+An additional consequence of the chosen zeros is
+\(R_{ij}^{(4)}(v-10n)=0\) for \(0\le v<10n\), because every such argument
+belongs to five left zero blocks.
+
+\section{Nonvanishing at primes \(39n+1\)}\label{sec:gate}
+
+Fix a prime \(p=39n+1\) and a vector \(\mathbf q\in\Z_{(p)}^4\).
+Here \(n\) is even and \(p\ge79\). Work in centered coordinates
+\(z=t+c\) and use the monomials \(1,w,\ldots,w^{h-1}\) with \(w=z^2\)
+in place of the \(E_i\) basis. Call the resulting polynomial matrix
+\(H_n^{\rm pow}\). The change of basis is rational triangular
+with nonzero diagonal \(1,2/(2!),\ldots,2/(2h-2)!\).
+Thus nonvanishing of the specialized determinant in the monomial
+basis suffices. The normalization has valuation \(\ordp(\kappa_n)=6\).
+Indeed the six denominator-block factorial widths greater than
+\(39n+1\) are four copies of \(46n\), \(42n\), and \(40n\).
+They are all smaller than \(2p\), and the remaining factorials have
+arguments smaller than \(p\).
+
+\subsection{Folded classes and local heads}
+
+Define the folded radius of a pole by identifying \(z\) and \(-z\)
+modulo \(p\) and taking the representative \(0\le r\le(p-1)/2\).
+The supported absolute radii are at most \(23n\). At a given \(r\)
+the candidates are \(r\) and \(p-r\), with multiplicities from the
+staircase \(16,17,18,19,20,21,23\) times \(n\) and weights
+\(1,1,1,1,1,1,4\). The harmonic cutoff at pole address \(k\) is
+\(k-10n-1\); for the two reflected poles at radius \(r\) this is
+\(31n\pm r\). A multiple of \(p\) first enters at \(r=8n+1\).
+Twinned radii occur when \(p-r\le23n\), beginning at \(16n+1\).
+The regular classes \(0\le r\le8n\) contribute only to a remainder
+whose entries are in \(p^6\Z_{(p)}\).
+
+The selected interpolation heads are summarized in Table~\ref{tab:zones}.
+A head of length \(d_r\) takes the continuous jets of orders
+\(0,\ldots,d_r-1\). The last column is the valuation for one head,
+before applying the change to the \(E_i\) basis.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Folded interval & Local type & Classes & \(d_r\) & Head valuation\\
+\midrule
+\([8n+1,9n]\)    & isolated, two zeros & \(n\)   & 3  & \(-12\)\\
+\([9n+1,10n]\)   & isolated, one zero  & \(n\)   & 4  & \(-16\)\\
+\([10n+1,16n]\)  & isolated, no zero   & \(6n\)  & 5  & \(-20\)\\
+\([16n+1,17n]\)  & \((9,4)\)          & \(n\)   & 9  & \(-27\)\\
+\([17n+1,18n]\)  & \((8,4)\)          & \(n\)   & 9  & \(-18\)\\
+\([18n+1,19n]\)  & \((7,5)\)          & \(n\)   & 10 & \(-10\)\\
+\([19n+1,39n/2]\)& \((6,6)\)          & \(n/2\) & 10 & \(-10\)\\
+\bottomrule
+\end{tabular}
+\caption{The seven selected zones at \(p=39n+1\). The two numbers
+in a collision type are the multiplicities of its two signed poles.}
+\label{tab:zones}
+\end{table}
+
+The local calculation evaluates \(w\)-polynomials by remainders
+modulo the product of the corresponding monic powers of \(w-z_0^2\).
+Over \(\Z_{(p)}\), monic division keeps all remainder coefficients
+integral. At a noncentral pole the change from \(z-z_0\) to \(w-z_0^2\)
+has linear coefficient \(2z_0\), which is a \(p\)-unit. This preserves
+the initial flag of derivatives. The \(r=0\) class uses evenness directly.
+
+\subsection{Isolated and colliding poles}
+
+For an isolated singular class the pole has order ten. If the
+singular harmonic evaluation hits \(e\in\{0,1,2\}\) numerator
+zeros, the fourth Hasse derivative depends on only \(d=5-e\)
+continuous jets of the test polynomials. After removal of the leading
+power \(p^{e-8}\) and the factors \(p^{i+j}\), the head has a unit
+anti-diagonal and zero entries above the allowed total jet order
+\(d-1\). Its determinant has valuation \(d(e-8+d-1)=-4d\).
+Inverting the anti-triangular convolution shows that its inverse
+has entries of valuation at least \(-5\). The other harmonic
+evaluations and all zeta coefficients retain the normalization factor
+\(p^6\) in the local ring.
+
+For a collision let \(a=r-p\), \(b=r\), with orders \(q\) and \(m\)
+respectively, \(q\le m\). Use \(v=(z-a)/p\),
+\(D=q+5\), and \(b_0=2-m-q\).
+The two singular harmonic terms can be transferred to the pole \(a\)
+using a residue, modulo regular terms. In that residue the relevant
+multipliers are \((z-a)^{-5}\) and \((z-b)^{-5}\). When summing the
+reflection pairs, the common regular harmonic terms remain
+\(p^6\)-integral. The unmatched terms have Taylor coefficients of
+\(2\sum_{k=1}^{p-1}(z-a-k)^{-5}\) at \(z=a\). Their reductions are
+scalar multiples of sums of nontrivial powers of \(\F_p^\times\),
+so each needed coefficient vanishes modulo \(p\). The powers used
+have exponents of absolute value smaller than \(p-1\).
+
+Normalize the distant pole and zero factors by their value at \(a\).
+Their product is a unit \(U(pv)\) with \(U(0)=1\) and the coefficient
+of \(v^j\) divisible by \(p^j\). Up to a unit common to the matrix,
+the collision head is
+\begin{align}
+ B_{ij}(\mathbf q)&=p^{b_0+i+j}[v^{D-1-i-j}]J_{\mathbf q}(v),
+           &&0\le i,j<D, \label{eq:B}\\
+ J_{\mathbf q}(v)&=U(pv)(v-1)^{-m}\notag\\[-1pt]
+ &\qquad\times\left(1+\frac{v^5}{(v-1)^5}+
+ p^6v^5Q_0(v)+\sum_{j\in\{3,5,7,9\}}q_{j+4}p^{j+4}v^5Q_j(v)\right).
+ \label{eq:J}
+\end{align}
+Here \(q_{j+4}\) is the coordinate assigned to \(\zeta(j+4)\).
+All \(Q_j\) have integral coefficients in the finite truncation.
+For the four zeta directions the two ordered principal parts give
+a difference of \((z-a)^{j-1}\) and \((z-b)^{j-1}\); rescaling extracts
+\(p^{j+4}v^5\) in~\eqref{eq:J}. The unmatched harmonic coefficients
+give \(p^6v^5Q_0\) by the power-sum cancellation. Coefficients with
+negative subscripts in~\eqref{eq:B} are zero. Beyond the stated jet
+orders there is no singular residue at \(a\), since the total pole
+order is at most \(q+5\). The ordinary remainder is integral after
+division by \(p^6\).
+
+Reversing the rows of the scaled matrix turns its head into a
+triangular convolution with a unit diagonal, and its inverse uses
+the coefficients of \(J_{\mathbf q}^{-1}\). Before the perturbations
+and \(U(pv)^{-1}\) are inserted, the inverse series is
+\[
+ (v-1)^m-v^5(v-1)^{m-5}+v^{10}(v-1)^{m-10}-\cdots.
+\]
+Up to order \(D-1\) the largest nonzero powers for the first three
+collision types are \(8,7,6\), respectively. Incorporating the powers
+of \(p\) on the left and right shows that in these cases every entry
+of \(p^5B^{-1}\) is integral. The determinant valuation of the full
+head is \(D(b_0+D-1)\), giving the three collision entries in the table.
+
+For \((6,6)\), the full head has \(D=11\). The inverse series has
+zero coefficients in degrees \(6,\ldots,9\) and coefficient \(1\)
+in degree \(10\). Thus the bottom-right entry \(d\) of the full
+inverse has valuation \(-10\), with all other entries of valuation
+at least \(-5\). Write that inverse as
+\(\left(\begin{smallmatrix}C&u\\ v^T&d\end{smallmatrix}\right)\).
+The leading \(10\times 10\) block \(A\) of \(B\) has determinant
+\((\det B)d\), by the cofactor identity, and inverse
+\(C-ud^{-1}v^T\). The latter correction is integral. The full
+determinant has valuation \(0\), so the selected block has valuation
+\(-10\). The Schur complement after the leading block is \(d^{-1}\)
+and has valuation \(10\). The associated shear has coefficient
+vector \(-ud^{-1}\) of valuation at least \(5\). It is the identity
+modulo \(p\) and permits the last jet to be put in the \(p^6\)-integral
+remainder while retaining \(p^5A^{-1}\) integral.
+
+\subsection{The global interpolation matrix}
+
+The selected head lengths sum to \(70n\); the corresponding weighted
+sum of head valuations is \(-208n\). The \(r^2\bmod p\) for
+\(0\le r\le(p-1)/2\) are distinct. A polynomial in \(\F_p[w]\)
+of degree less than \(h\) with all selected jets zero would be
+divisible by \(\prod_r(w-r^2)^{d_r}\), a monic polynomial of degree
+\(h\). This proves the Hermite isomorphism. The changes of coordinate
+have unit leading coefficient, and the last-jet shear does not
+change the isomorphism on reduction. The selected jet matrix \(Y_*\)
+is therefore invertible over \(\Z_{(p)}\).
+
+In matrix notation the local calculation gives
+\[
+ H_n^{\rm pow}(\mathbf q)=Y_*B_*Y_*^T+p^6R,\qquad
+ p^5B_*^{-1},\ R\in M_h(\Z_{(p)}),
+\]
+where \(B_*\) is block diagonal. After extracting \(Y_*,Y_*^T\) and
+\(B_*\), the residual factor is the identity modulo \(p\).
+Consequently the determinant is nonzero. The displayed local
+valuations also give the aggregate \(-208n\) for the monomial-basis
+determinant. The formal prime-gate theorem exposes nonvanishing,
+the property required for~\eqref{eq:evaluation}--\eqref{eq:ar}.
+Mathlib's unboundedness of primes congruent to \(1\) supplies the
+subsequence in the integer contradiction.
+
+\section{The polynomial content and the five arithmetic bands}\label{sec:arith}
+
+For a rational polynomial, its Gauss valuation at \(p\) is the minimum
+valuation of its nonzero coefficients, with the zero polynomial
+assigned \(+\infty\). If \(D_n\ne0\), primitivity gives
+\(\ordp(c_n)=\ordp(D_n)\). This is a coefficientwise bound for the
+polynomial in four indeterminates together with its constant term,
+so each of the five affine coordinates of a local block must be
+controlled.
+
+\begin{lemma}[Signed block bound]\label{lem:cb}
+Let \(Y\) be an \(h\times m\) rational matrix integral at \(p\).
+Let \(W(\mathbf X)\) be an \(m\times m\) polynomial matrix, and
+suppose the Gauss valuation of \(W_{ij}\) is at least
+\((s_i+s_j)/2\) for signed rational \(s_i\). Then
+\[
+ \ordp\!\bigl(\det(YWY^T)\bigr)
+ \ \ge\ \min_{\substack{I\subseteq\{1,\ldots,m\}\\ |I|=h}}
+              \sum_{i\in I}s_i
+ \ \ge\ h\lambda-\sum_{i=1}^m(\lambda-s_i)_+
+ \qquad(\lambda\in\Q).
+\]
+\end{lemma}
+\begin{proof}
+Apply Cauchy--Binet on both sides of \(W\). For row and column subsets
+\(I,J\) of size \(h\), every determinant monomial in the middle minor
+has valuation at least \(\tfrac12(\sum_{i\in I}s_i+\sum_{j\in J}s_j)\).
+The exterior minors are integral and summing preserves a lower
+valuation bound. Finally, each selected slot satisfies
+\(s_i\ge\lambda-(\lambda-s_i)_+\), and adding the penalties for unused
+slots only lowers the right-hand side.
+\end{proof}
+
+The actual factorization uses folded pole classes and integral
+remainders modulo monic powers of \(w-z_0^2\), as in
+Section~\ref{sec:gate}. The diagonal blocks of \(W\) act on those
+remainders. In the \(E_i\) basis there is also a bound on each
+interpolation minor from the factorial denominators. For \(p^2>2i\)
+the row parameter is \(k_i=\lfloor2i/p\rfloor\); a jet of degree \(a\)
+can lose at most \(\min(a,k_i)\) powers of \(p\).
+This follows by counting factors in the paired rising product for
+\(E_i\) and allowing one vanishing factor to be removed for each
+derivative. A fixed integer cut \(q\) splits that loss via
+\[
+ \min(a,k_i)\le \min(a,q)+(k_i-q)_+ .
+\]
+Thus the two exterior minors change the effective slot from \(s_i\)
+to \(s_i-2\min(a_i,q)\), and their total row loss is at most
+\(2\sum_i(k_i-q)_+\). In the scaled prime variable \(P=p/n\),
+this row cost divided by \(n\) is bounded by the finite sum of
+\((140-jP)_+\) for \(j>q\). These inequalities explain the fixed
+fold and cutoff witnesses in the certificate.
+
+\subsection{The two short windows and the far tail}
+
+The local arithmetic profiles can be described with normalized radii.
+The positive half of the limiting zero support is the list of pairs
+\[
+ (\alpha_b,\omega_b)=(31,41),(31,42),(31,43),(30,44),(29,45).
+\]
+The pole radii occur at \(R=(16,17,18,19,20,21,23)\), with weights
+\(m_R=(1,1,1,1,1,1,4)\). For an interval \((a,b]\) and a class \(r\),
+its alias count is
+\[
+ T_P(a,b;r)=\left\lfloor\frac{b-r}{P}\right\rfloor
+              -\left\lfloor\frac{a-r}{P}\right\rfloor.
+\]
+The zero alias count \(z\) adds both reflected intervals
+\((-\omega_b,-\alpha_b]\) and \((\alpha_b,\omega_b]\).
+Away from the scaled boundary walls, the first-layer factorial
+contribution is
+\[
+ \beta(P)=\sum_R m_R\left\lfloor\frac{2R}{P}\right\rfloor
+               -2\sum_b\left\lfloor\frac{\omega_b-\alpha_b}{P}\right\rfloor.
+\]
+For \(25<P\le46\), the multiplicity \(m\) of a folded class is obtained
+by checking the supported radii \(r\) and \(P-r\), with the central
+class treated by its even basis. An ordinary slot of degree \(a\) at
+a singular class has floor
+\(\beta+z-m-4+2a\).
+At a regular isolated class all slots have floor \(\beta\), with the
+improvement \(\beta+z-m+1+2a\) when \(z\ge m-1\).
+These bounds follow from the Taylor recurrence for the principal parts.
+At each pole the coefficient costs at most one power of \(p\) for
+each differentiated factor in its local denominator. The harmonic
+term beyond the first singular cutoff costs the pole order plus
+the derivative order. The local numerator zeros and the two jet
+factors give the positive corrections \(z\) and \(2a\).
+
+In \((31,46]\), an isolated pole pair also admits a refined bound.
+Its unique singular harmonic evaluation is a fourth Hasse derivative
+at the corresponding point \(P-r\). If that point is covered by
+\(e\) of the zero intervals, the derivative annihilates every term
+of order greater than \(4-e\) about the evaluation point.
+Hence the singular term is supported on the first \((5-e)_+\) jets,
+in a monic shifted basis at that point. The useful floor for these
+jets is the smaller of the singular floor and \(\beta\). All higher
+jets can retain \(\beta\), supplied by the regular part. The
+cutoff criterion in Lemma~\ref{lem:cb} can choose either the ordinary
+or the shifted scheme per class by keeping the smaller penalty at
+the fixed \((q,\lambda)\). The five affine coordinates are bounded
+uniformly by each scheme.
+
+For \(P>46\), no two pole radii are folded together. An isolated
+singularity can occur only for \(P<54\), since its cutoff is \(31+r\)
+and \(r\le23\). The certificate counts the possible negative slots
+layer by layer at levels \(1,\ldots,14\), using the same Hasse
+truncation. It caps each layer by \(H=70\), the capacity per \(n\).
+For example, in a strip of fixed multiplicity \(m\), numerator
+alias count \(z\), and allowed head length \(d\), the number of slots
+with negative-floor magnitude at least \(j\) is
+\[
+ \max\!\left(0,\min\!\left(d,1+
+       \left\lfloor\frac{m+4-z-j}{2}\right\rfloor\right)\right).
+\]
+Integrating strip widths with this count and applying the layer caps
+gives the site contribution. The three remaining factorial tails
+are the integrals of \((140-jP)_+/3220\) for \(j=1,2,3\).
+For \(P>140\) there is no possible denominator contribution.
+
+\subsection{Small and middle primes}
+
+For \(\tfrac{11}{20}<P\le25\), split \(0<r<P/2\) at the residues of
+signed zero and pole endpoints and at the harmonic cutoff. Within
+a strip, its representative \(r\) and its mate \(P-r\) have
+fixed alias and harmonic counts. One can count the further pole
+sites at \(r+kP\) in each radius shell by two integer divisions.
+In the partial fraction expansion at a site of multiplicity \(m\),
+write \(n_d\) for the number of denominator aliases other than its
+\(m\) own factors, and \(z\) for its numerator aliases. For jet degree
+\(a\), \(0\le a<m\), and pole order \(1\le j\le m-a\), the relevant
+nonnegative-cost majorant uses the expression
+\[
+ a-(z-n_d+\beta)
+  +\begin{cases}
+       m-a-j, & n_d>0,\\
+       \min(m-a-j,z), & n_d=0
+    \end{cases}
+  +\begin{cases}
+       j+4, & \text{the harmonic term is active},\\
+       0, & \text{otherwise}.
+    \end{cases}
+\]
+Here the odd contribution is active when the larger harmonic cutoff
+contains a multiple of \(p\), and the even contribution uses the
+difference between the two reflected cutoffs. Taking the maximum
+with zero over each parity gives a local slot bound. Further pole
+sites give the coarser bound
+\((4+\text{pole aliases}-z-\beta)_+\).
+The certificate collects the strip weights into a histogram and
+charges its largest \(h\) slots, using the chosen fold when present.
+The midpoint rate is justified by the fixed wall order and the
+concavity of the strip bound. The equivalent dual bound for the
+largest-slot charge uses \(h\lambda+\sum_i(s_i-\lambda)_+\).
+As a result it suffices to test a fixed cut and a finite list of
+midpoint weights for each room.
+
+For \(0<P\le\tfrac{11}{20}\), write \(P^{-1}=k+x\), \(0\le x<1\).
+The residue profile is periodic in \(x\) after subtracting the
+block averages. For a class \(u\) in a unit cell, let \(m_{\rm pole}(u,x)\)
+be the sum of the counts \(T_1(-Rx,Rx;u)\) with weights \(m_R\),
+minus the corresponding \(\lfloor 2Rx\rfloor\) contributions.
+Define \(m_{\rm zero}(u,x)\) by the two reflected zero intervals and
+their averages \(2\lfloor(\omega_b-\alpha_b)x\rfloor\).
+Then \(f(x)\) and \(g(x)\) are the strip averages of
+\[
+ v=\max(0,4+m_{\rm pole}-m_{\rm zero}),
+ \qquad
+ \left\lfloor (v-1)^2/4\right\rfloor ,
+\]
+respectively. They give a majorant after the change from \(P\) to
+\(P^{-1}\). If \([a,b]\) is a room in the \(x\) partition, let
+\(q=a+2\) for \(a<9/11\), and \(q=a+1\) otherwise, because
+\(P^{-1}\ge20/11\). The room budget is bounded by
+\[
+ \frac{b-a}{46}\left(
+ f\!\left(\frac{a+b}{2}\right)\zeta(2,q)
+ +\frac{(f+g)((a+b)/2)}{140}\,\zeta(3,q)\right),
+\]
+where \(\zeta(e,q)=\sum_{j\ge0}(q+j)^{-e}\).
+The room averages are affine and the reciprocal weights are
+decreasing, which permits replacing the weights by their values
+at \(a\). The certificate sums the first \(20\) Hurwitz terms and
+uses the integral bound \((q+19)^{1-e}/(e-1)\) for the tail.
+Each rational upper bound is rounded outward.
+
+\subsection{Prime summation and the arithmetic exponent}
+
+Away from room walls, the strip widths and layer counts give
+pointwise majorants for the signed prime cost divided by \(n\).
+Endpoint and grid corrections on compact \(P\)-intervals cost
+a bounded amount per prime. The small-prime analysis also controls
+the total contribution of prime powers with exponent at least two
+and permits removing the positive lower cutoff on \(P\). Its
+normalized remainder tends to zero. The prime number theorem in
+the form \(\sum_{p\le x}\log p\sim x\) converts each scaled
+first-layer majorant to its integral. For an interval away from zero
+and a continuous rate \(F\), the underlying limit is
+\[
+ \frac1n\sum_{an<p\le bn}F(p/n)\log p\longrightarrow
+     \int_a^b F(u)\,\dd u.
+\]
+This follows first for step functions, then for continuous functions
+by uniform approximation. The finite room partition allows applying
+the argument room by room, with the walls covered by the error bounds.
+
+All primes dividing the denominator of \(c_n\) lie at most \(140n\).
+When taking the sum \(\sum_{p\le140n}-\ordp(c_n)\log p\),
+discarding larger primes can only increase the expense.
+Keeping the sign inside that finite sum allows positive
+valuations to pay for negative ones. The resulting upper exponent
+\(C\) is bounded by the sum in Table~\ref{tab:cost}. The finite
+rational sum is strictly below \(6.050\), so the little-oh errors
+can be absorbed to give~\eqref{eq:ar}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Scaled prime band \(P=p/n\) & Certified upper bound\\
+\midrule
+\((0,11/20]\)    & \(0.049910587979\)\\
+\((11/20,25]\)   & \(2.018306159763\)\\
+\((25,31]\)      & \(0.596195652174\)\\
+\((31,46]\)      & \(1.605318322982\)\\
+\((46,\infty)\)  & \(1.778778467909\)\\
+\midrule
+Sum of the exact rational budgets, rounded upward & \(6.048509190806\)\\
+\bottomrule
+\end{tabular}
+\caption{Arithmetic budgets at scale \(3220n^2\).
+The individual decimals are rounded upward separately.}
+\label{tab:cost}
+\end{table}
+
+\section{The bent contour and its analytic certificate}\label{sec:analytic}
+
+\subsection{Residues, scaling, and the contour field}
+
+Put \(T(t)=(\pi\cot\pi t)^{(4)}/4!\). Its principal part at an
+integer \(u\) is \((t-u)^{-5}\), so the residue of \(R_{ij}T\) there
+is \(R_{ij}^{(4)}(u)/4!\). Starting at a vertical line of
+half-integer abscissa to the right of all kernel poles, close
+the contour to the right. For the upward orientation on the
+vertical line the resulting factor is \(-1/(2\pi i)\).
+The finitely many negative integers to the right of this line
+are among the vanished terms in Section~\ref{sec:kernel}.
+The vertical, horizontal and closing limits follow from properness
+and the exponential decay of \(T\) off the real axis.
+For the bent contour use \(D=46n\) and scale the centered variable
+by \(D\). Take the upper polygon \(\Gamma^+\) from the frozen
+vertices, followed by its vertical ray, and add its conjugate.
+The real vertex \(x_0=0.891301348\) gives
+\[
+ d_0=41-46x_0=\frac{17249}{125000000},\qquad
+ \sigma_n=-\lfloor d_0n\rfloor-\tfrac12.
+\]
+Translate the scaled centered contour by
+\(\sigma_n+c-Dx_0\), which lies in \([1/2,3/2)\).
+Its real-axis crossing in \(t\) is exactly \(\sigma_n\).
+The bent and straight contours can be deformed into one another
+without crossing a pole. Their arcs away from the common crossing
+stay in the respective open half-planes, and their coordinates stay
+to the right of the rational kernel poles. The horizontal connecting
+edges at large height have vanishing integrals. This gives the
+bent-contour formula for \(H_n\) with the actual finite-\(n\) shift.
+
+For \(u=x+iy\), \(y\ge0\), use the phase
+\[
+ \Phi(u)=-2\pi y +\sum_b \epsilon_b\int_{\alpha'_b}^{\omega'_b}
+                      \log|u+t|\,\dd t ,
+ \qquad
+ B_{\rm fac}=-\sum_b\epsilon_b\,d_b(\log d_b-1).
+\]
+Here \((\alpha'_b,\omega'_b]\) are the limiting signed blocks
+with width \(d_b\), counted with sign \(\epsilon_b=1\) for zeros
+and \(-1\) for poles. Each left zero interval gives
+\(((a_b-41)/46,(b_b-41)/46]\) and its reflected interval.
+A pole block gives \(((d-23)/46,(23-d)/46]\), with repetitions from
+\(\mathcal D\). At zero height the log integrals use the usual
+continuous primitive. At positive height the primitive in the
+real variable \(x\) is
+\(\tfrac{x}{2}\log(x^2+y^2)-x+y\arctan(x/y)\).
+The \(-2\pi y\) term comes from the cotangent derivative.
+The separate constant \(B_{\rm fac}\) accounts for the factorials
+in~\eqref{eq:kernel}. The sum of logarithms of an individual rising
+product is controlled by a Riemann sum after replacing \(y\) by
+\(\sqrt{y^2+\eta^2}\) near possible zeros. This changes the integral
+by at most \(\pi\eta\) times the scale and gives an error
+\(O(\eta^{-1}+\log D)\) for the sum. The pole blocks stay separated
+from zero, and the shift is \(O(D^{-1})\) in normalized coordinates.
+Taking \(\eta\) small and then \(n\) large gives an error \(o(D)\)
+in the exponential rate, uniformly with the tail damping below.
+
+\subsection{A scalar bound for the determinant}
+
+The moment representation yields a squared Vandermonde in the
+variables \(w_j=u_j^2\). Expand the determinant of the moment
+matrix twice and permute integration variables to obtain the
+factor \(1/h!\) and the product of the two evaluation determinants.
+The even polynomials are triangular in \(w\), with squared leading
+coefficient product
+\[
+ \Lambda_n=\prod_{i=1}^{h-1}
+       \left(\frac{2D^{2i}}{(2i)!}\right)^2 .
+\]
+The matrix identity is first proved on finite-height contours, so
+the product integrals are absolutely integrable there. The scalar
+majorant is uniform in the truncation height. Stirling's formula
+and a Riemann sum at \(h/D=\rho=70/46\) give
+\[
+ \lim_{n\to\infty}\frac{\log\Lambda_n}{N}
+       =\rho\bigl(3-2\log(2\rho)\bigr).
+\]
+Indeed the leading sum is
+\(4\sum_{i<h} i(1-\log(2i/D))\), and dividing by \(hD=N\)
+gives the displayed integral value.
+
+Let \(\mu\) be the probability measure obtained from the 74
+rational circles and their conjugates, splitting each pair's mass
+equally. Write \(U_\mu(w)=\int\log|w-z|\,\dd\mu(z)\) and
+\(I_\mu=\int U_\mu(w)\,\dd\mu(w)\).
+Jensen's circle formula gives the potential of a circle of center
+\(b\) and radius \(r\) as \(\log\max(r,|w-b|)\).
+For two circles, their mutual energy is at least the logarithm of
+each radius and of the distance between their centers. The latter
+follows by applying the circle formula and Jensen's inequality
+successively. These lower bounds are evaluated together as one
+outward-rounded \(\log\max(r_1,r_2,|b_1-b_2|)\). They include the
+self-energies and remain valid when circles intersect.
+
+For a configuration of \(h\) points, replace each point by a circle
+of radius \(\varepsilon\). The difference of the sum of these
+circle measures and \(h\mu\) has total mass zero and nonpositive
+logarithmic energy. To see the sign, integrate the Gaussian
+representation of the logarithm on compact parameter intervals.
+The constant term cancels by the zero mass, leaving the negative
+of an integral of positive semidefinite Gaussian kernels.
+The limit gives the logarithmic interaction of the circles.
+The Gaussian property follows from the Fourier transform of
+the Gaussian, or from its convolution square.
+Expanding the signed energy gives the bound
+\[
+ |V(w_1,\ldots,w_h)|^2
+ \le
+ \exp\!\left(2h\sum_j U_\mu(w_j)-h^2I_\mu
+       +2h^2\varepsilon E_\mu-h\log\varepsilon\right),
+\]
+where \(V\) is the Vandermonde determinant and
+\(E_\mu\) is the probability-weighted sum of the reciprocal radii.
+The \(h\) diagonal energies are \(\log\varepsilon\).
+The estimate for cross terms uses the \(1/r\) Lipschitz bound
+of a circle potential. Coincident points give a zero Vandermonde
+and satisfy the same bound. With \(\varepsilon=1/n\), the last two
+terms divided by \(N\) tend to zero.
+
+The analytic upper rate is therefore bounded by
+\begin{equation}\label{eq:Afield}
+ \rho\bigl(3-2\log(2\rho)\bigr)
+ +B_{\rm fac}
+ +\sup_{u\in\Gamma}\{\Phi(u)+2\rho U_\mu(u^2)\}
+ -\rho I_\mu .
+\end{equation}
+The \(O(D^{-1})\) shift in the scaled \(u\) coordinate perturbs the
+potential by a bounded small error on a bounded arc. On the rays
+the resulting height-dependent error is absorbed into the tail
+damping. The finite-height determinant inequality then passes to
+the infinite bent contour. Polynomial factors in \(n\) and the
+regularizing term contribute \(o(N)\).
+
+\subsection{Finite panels and the infinite ray}
+
+Define \(F(u)=\Phi(u)+2\rho U_\mu(u^2)\).
+The rational witness has 18 upper vertices, ending at
+\(1.532283633+7i\), with 188 curvature panels and 189 distinct
+endpoints. On a panel with affine parameter \(t\in[0,1]\),
+the check gives endpoint upper bounds \(A_0,A_1\) and a bound
+\(-M\) for the second derivative. The branch
+\(\log\max(r^2,|u(t)^2-b|^2)\) equals a constant where clipped.
+At a crossing the first derivative has an upward jump.
+Hence \(F(t)+Mt^2/2\) is convex when \(M\) also dominates all
+smooth negative curvature there, and
+\[
+ F(t)\le (1-t)A_0+tA_1+\tfrac12 M t(1-t).
+\]
+The maximum of the right-hand side is obtained from the endpoint
+values and, when inside the panel, the quadratic vertex.
+The certificate computes the bound using fixed-point enclosures
+for \(\log\) and \(\arctan\) and exact rational bounds on the
+polynomial derivatives. For example, the squared circle distance
+along a segment is quartic, so its value and derivatives lie
+between the extrema of their Bernstein coefficients after
+rewriting on \([0,1]\). Clearing the positive denominator of the
+logarithmic second derivative leaves a polynomial with a
+Bernstein lower bound. The clipped branch is tested separately.
+
+On the vertical ray \(u=x_*+iy\) for \(y\ge7\), all circle terms
+are in their unclipped branches. The positive-length log blocks give
+at most \(126/(46y)\) in the derivative of the phase, and the
+negative blocks only decrease it. The circle centers have norm
+at most \(3\), so the derivative of \(F\) is at most
+\[
+ -2\pi+\frac{126}{46y}
+       +4\rho\,\frac{|x_*+iy|}{|x_*+iy|^2-3}.
+\]
+This majorant decreases for \(y\ge7\) and is at most \(-4\) there.
+That gives a scalar exponential majorant of the tail uniformly
+in the truncation height. The independent certificate also
+recomputes its sharper derivative bound at the initial height.
+
+Summing the Jensen lower bounds and checking the field maximum gives
+\[
+ A_{\rm cert}=-6.110891966,
+ \qquad
+ A_{\rm cert}+C_{\rm cert}\le-0.062382775194 .
+\]
+Here \(C_{\rm cert}\) is the exact rational sum behind
+Table~\ref{tab:cost}. The net certificate upper bound rounded to the
+nearest sixth decimal place is \(-0.062383\). The strict gaps to
+\(-6.110\) and \(6.050\) absorb the asymptotic errors on their
+respective sides. The final determinant estimate uses
+\(-6.110+6.050=-0.060<0\), as in the integer argument.
+
+\section{Lean 4 verification and reproducibility}\label{sec:lean}
+
+The release source contains the formal proof of Theorem~\ref{thm:main}.
+A Lean file can import the release through
+\texttt{import OddZetaFour}. The direct theorem statement is
+\begin{center}
+ \code{exists_irrational_riemannZeta_seven_to_thirteen}
+\end{center}
+\[
+ \exists\,s\in(\{7,9,11,13\}:\mathrm{Finset}\,\mathbb N),\qquad
+ \mathrm{Irrational}\bigl((\mathrm{riemannZeta}(s:\mathbb C)).\mathrm{re}\bigr).
+\]
+The theorem is in namespace \texttt{OddZetaFour.G46}. Its structure
+mirrors the mathematical argument above.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}
+  >{\raggedright\arraybackslash}p{0.66\linewidth}@{}}
+\toprule
+Component & Lean declaration or source family\\
+\midrule
+Kernel and specialization & \code{Model}, \code{PolynomialModel},
+  \code{Hpoly_det_eval}\\
+Local nonvanishing & \code{Padic/Zones}, \code{Padic/LocalBlocks},
+  \code{pointwisePrimeGate}\\
+Polynomial content & \code{Arithmetic/SignedCauchyBinet},
+  \code{eventually_inv_content_le}\\
+Contour and real bridges & \code{Analysis/ContourIntegral},
+  \code{Analysis/WitnessBridge}, \code{eventually_abs_det_le}\\
+Finite budgets and composition & \code{fullCertificateChecked},
+  \code{arithmeticBudget_le}, \code{Final}\\
+\bottomrule
+\end{tabular}
+\caption{Main interfaces in the Lean development.}
+\label{tab:lean}
+\end{table}
+
+The toolchain is Lean \texttt{v4.34.0-rc2}. The Mathlib revision is
+\texttt{dc4b8d60d5ed3c493c36}\allowbreak\texttt{62126b1b7ccae7d67cf}.
+The prime number theorem is supplied by the vendored
+\texttt{PNTDependency} package. Its provenance records the selected
+upstream sources and compatibility changes.
+The 243 certificate modules check the finite assertions by kernel
+reduction. There are 280 generated Lean data files. The release
+also contains \texttt{g46/certificate.json} with the rational input,
+a deterministic generator, and a Python standard-library verifier.
+The core claims are statements in Lean proved from the finite
+data and the real and arithmetic bridge lemmas. The Python checker
+independently recomputes the finite numerical estimates.
+
+The Stage 3B repository audit scanned 920 Lean files and checked the
+dependencies of 958 declarations. There were no forbidden proof
+mechanisms in the source scan. The release audit covers 960
+declarations, including both frozen certificate summaries.
+\texttt{OddZetaFourAudit.lean} checks the exact theorem type and prints
+the dependencies. All seven core declarations report exactly
+\begin{center}
+\texttt{[propext, Classical.choice, Quot.sound]}.
+\end{center}
+To reproduce the verification, use the release's pinned toolchain,
+fetch the Mathlib cache, and run
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean OddZetaFourAudit.lean
+python verify-certificate-g46.py
+\end{verbatim}
+The supplied workflow checks the build, the theorem signature and
+axioms, the independent finite calculation, and byte-for-byte
+regeneration of the generated files.
+
+\begin{thebibliography}{9}
+\bibitem{zudshort}
+W.~Zudilin,
+\emph{One of the numbers \(\zeta(5),\zeta(7),\zeta(9),\zeta(11)\)
+is irrational},
+Russian Math. Surveys \textbf{56} (2001), no.~4, 774--776.
+\href{https://doi.org/10.1070/RM2001v056n04ABEH000427}{doi:10.1070/RM2001v056n04ABEH000427}.
+
+\bibitem{zudforms}
+W.~Zudilin,
+\emph{Arithmetic of linear forms involving odd zeta values},
+J. Th\'eor. Nombres Bordeaux \textbf{16} (2004), no.~1, 251--291.
+\href{https://doi.org/10.5802/jtnb.447}{doi:10.5802/jtnb.447}.
+
+\bibitem{zudodd}
+W.~Zudilin,
+\emph{Irrationality of values of zeta-function},
+preprint, 2001.
+\href{https://arxiv.org/abs/math/0104249}{arXiv:math/0104249}.
+
+\bibitem{b40a}
+JanaHesse580,
+\emph{Odd Zeta Five: The B40a Lean 4 formalization},
+version 1.1.0, Zenodo, 2026.
+Version DOI \href{https://doi.org/10.5281/zenodo.24530997}{\nolinkurl{10.5281/zenodo.24530997}}.
+Concept DOI \href{https://doi.org/10.5281/zenodo.24528774}{\nolinkurl{10.5281/zenodo.24528774}}.
+\end{thebibliography}
+
+\end{document}
+
+

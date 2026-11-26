@@ -1,0 +1,146 @@
+name: Verify the four-value theorem
+"on": [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  MATHLIB_NO_CACHE_ON_UPDATE: "1"
+
+jobs:
+  build:
+    name: Mathlib cache and bounded Lean build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          lean --version
+          python3 -I -S scripts/check-release.py cache-roots > "$RUNNER_TEMP/cache-roots"
+          mapfile -t roots < "$RUNNER_TEMP/cache-roots"
+          lake exe cache get "${roots[@]}"
+          python3 -I -S scripts/check-release.py sources
+      - name: Build with at most two Lean compiler processes
+        run: |
+          set -euo pipefail
+          mkdir -p ci-logs
+          SECONDS=0
+          status=0
+          bash scripts/lake-bounded.sh --no-ansi build 2>&1 | tee ci-logs/lake-build.log || status=$?
+          printf 'Lake build elapsed %s seconds, exit %s\n' "$SECONDS" "$status" \
+            | tee -a ci-logs/lake-build.log >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Package the project and local PNT Lean products for audit
+        run: |
+          tar -cf "$RUNNER_TEMP/g46-lean-products.tar" \
+            .lake/build/lib/lean PNTDependency/.lake/build/lib/lean
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: g46-lean-products
+          path: ${{ runner.temp }}/g46-lean-products.tar
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: g46-build-log
+          path: ci-logs/lake-build.log
+          retention-days: 7
+
+  audit:
+    name: Unconditional theorem and exact axioms
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          python3 -I -S scripts/check-release.py cache-roots > "$RUNNER_TEMP/cache-roots"
+          mapfile -t roots < "$RUNNER_TEMP/cache-roots"
+          lake exe cache get "${roots[@]}"
+          python3 -I -S scripts/check-release.py sources
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: g46-lean-products
+          path: ${{ runner.temp }}/g46-products
+      - name: Audit the freshly built Lean declarations
+        run: |
+          set -euo pipefail
+          tar -xf "$RUNNER_TEMP/g46-products/g46-lean-products.tar"
+          mkdir -p ci-logs
+          lake env lean -j1 OddZetaFourAudit.lean 2>&1 | tee ci-logs/axioms.log
+          python3 -I -S scripts/check-release.py audit ci-logs/axioms.log \
+            | tee ci-logs/audit-policy.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: g46-audit-logs
+          path: ci-logs/
+          retention-days: 7
+
+  certificate:
+    name: Independent numerical certificate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify with the Python standard library
+        run: |
+          set -euo pipefail
+          mkdir -p ci-logs
+          python3 -I -S verify-certificate-g46.py | tee ci-logs/python-certificate.log
+          grep -Fx 'Net exponent <= -0.062382775194' ci-logs/python-certificate.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: g46-python-certificate-log
+          path: ci-logs/python-certificate.log
+          retention-days: 7
+
+  regenerate:
+    name: Byte-identical regeneration of 280 Lean files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Regenerate from an empty workspace and compare Git blobs
+        run: |
+          set -euo pipefail
+          mkdir -p ci-logs
+          python3 -I -S scripts/check-release.py regenerate --tracked \
+            | tee ci-logs/generated-diff.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: g46-regeneration-log
+          path: ci-logs/generated-diff.log
+          retention-days: 7
