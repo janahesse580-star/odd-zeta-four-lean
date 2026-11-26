@@ -1,5 +1,7 @@
 # Odd Zeta Four
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24554179.svg)](https://doi.org/10.5281/zenodo.24554179)
+
 **G46 Lean 4 formalization, version 1.0.0**
 
 At least one of $\zeta(7),\zeta(9),\zeta(11),\zeta(13)$ is irrational. The public
@@ -106,5 +108,10 @@ Version 1.0.0 is authored by **JanaHesse580** (<JanaHesse580@gmail.com>).
 The software license is MIT. Compile the paper with two runs of pdfLaTeX
 from the paper directory, or with `latexmk -pdf odd_zeta_four_g46.tex`.
 [Citation metadata](CITATION.cff) · [License](LICENSE)
+
+JanaHesse580. (2026). *Odd Zeta Four: The G46 Lean 4 formalization*
+(Version 1.0.0) [Software]. Zenodo.
+[Version DOI `10.5281/zenodo.24554180`](https://doi.org/10.5281/zenodo.24554180) ·
+[Concept DOI `10.5281/zenodo.24554179`](https://doi.org/10.5281/zenodo.24554179)
 
 [Release notes](Release-v1.0.0.md) · [Windows preflight](scripts/push-github.ps1)

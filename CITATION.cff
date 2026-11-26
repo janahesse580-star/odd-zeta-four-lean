@@ -6,6 +6,11 @@ authors:
   - family-names: "JanaHesse580"
     email: "JanaHesse580@gmail.com"
 version: "1.0.0"
+doi: "10.5281/zenodo.24554180"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24554179"
+    description: "Concept DOI covering the G46 software versions."
 license: MIT
 abstract: "A Lean 4 and Mathlib proof that at least one of zeta(7), zeta(9), zeta(11), and zeta(13) is irrational, with kernel-checked numerical certificates and an independent verifier."
 keywords:
